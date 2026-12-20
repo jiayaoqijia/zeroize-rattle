@@ -1,0 +1,20 @@
+-- Copyright 2026 The zeroize-rattle Authors
+-- SPDX-License-Identifier: GPL-3.0-only
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.example.crate.needs use spend-returns-clause-wiped-goal
+from Rattle.zeroize.specs.Lemmas use same-zero
+from native.List use length, replicate
+from std.Path use ap, ◌∙◌
+
+pub ruleset default_tactic = (auto)
+
+-- The library says that each byte is zeroized, and a zeroized byte is 0. So the key is 32 zeros.
+pub spend-returns-clause-wiped {𝓁} : spend-returns-clause-wiped-goal {𝓁}
+spend-returns-clause-wiped known =
+    known.zeroize.ensures.value
+      ∙ same-zero 0 known.args.key.old
+      ∙ ap (λ n. replicate n 0) known.ranges.key-length

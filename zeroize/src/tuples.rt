@@ -1,0 +1,240 @@
+// Copyright 2026 The zeroize-rattle Authors
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! Tuples of up to ten parts, as the crate has them. Each part is zeroized in order.
+
+use crate::{Filler, Zeroize, ZeroizeOnDrop};
+
+impl<A: Zeroize> Zeroize for (A,) {
+    ghost zeroed = { A-Zeroize.zeroed };
+
+    fn zeroize(&mut self) {
+        self.0.zeroize();
+    }
+}
+
+impl<A: Filler> Filler for (A,) {
+    fn filler() -> Self {
+        (A::filler(),)
+    }
+}
+
+impl<A: ZeroizeOnDrop> ZeroizeOnDrop for (A,) {}
+
+impl<A: Zeroize, B: Zeroize> Zeroize for (A, B) {
+    ghost zeroed = { λ it. (A-Zeroize.zeroed it.0, B-Zeroize.zeroed it.1) };
+
+    fn zeroize(&mut self) {
+        self.0.zeroize();
+        self.1.zeroize();
+    }
+}
+
+impl<A: Filler, B: Filler> Filler for (A, B) {
+    fn filler() -> Self {
+        (A::filler(), B::filler())
+    }
+}
+
+impl<A: ZeroizeOnDrop, B: ZeroizeOnDrop> ZeroizeOnDrop for (A, B) {}
+
+impl<A: Zeroize, B: Zeroize, C: Zeroize> Zeroize for (A, B, C) {
+    ghost zeroed = { λ it. (A-Zeroize.zeroed it.0, B-Zeroize.zeroed it.1, C-Zeroize.zeroed it.2) };
+
+    fn zeroize(&mut self) {
+        self.0.zeroize();
+        self.1.zeroize();
+        self.2.zeroize();
+    }
+}
+
+impl<A: Filler, B: Filler, C: Filler> Filler for (A, B, C) {
+    fn filler() -> Self {
+        (A::filler(), B::filler(), C::filler())
+    }
+}
+
+impl<A: ZeroizeOnDrop, B: ZeroizeOnDrop, C: ZeroizeOnDrop> ZeroizeOnDrop for (A, B, C) {}
+
+impl<A: Zeroize, B: Zeroize, C: Zeroize, D: Zeroize> Zeroize for (A, B, C, D) {
+    ghost zeroed = {
+        λ it.
+            (A-Zeroize.zeroed it.0, B-Zeroize.zeroed it.1, C-Zeroize.zeroed it.2, D-Zeroize.zeroed it.3)
+    };
+
+    fn zeroize(&mut self) {
+        self.0.zeroize();
+        self.1.zeroize();
+        self.2.zeroize();
+        self.3.zeroize();
+    }
+}
+
+impl<A: Filler, B: Filler, C: Filler, D: Filler> Filler for (A, B, C, D) {
+    fn filler() -> Self {
+        (A::filler(), B::filler(), C::filler(), D::filler())
+    }
+}
+
+impl<A: ZeroizeOnDrop, B: ZeroizeOnDrop, C: ZeroizeOnDrop, D: ZeroizeOnDrop> ZeroizeOnDrop for (A, B, C, D) {}
+
+impl<A: Zeroize, B: Zeroize, C: Zeroize, D: Zeroize, E: Zeroize> Zeroize for (A, B, C, D, E) {
+    ghost zeroed = {
+        λ it.
+            (A-Zeroize.zeroed it.0, B-Zeroize.zeroed it.1, C-Zeroize.zeroed it.2, D-Zeroize.zeroed it.3,
+             E-Zeroize.zeroed it.4)
+    };
+
+    fn zeroize(&mut self) {
+        self.0.zeroize();
+        self.1.zeroize();
+        self.2.zeroize();
+        self.3.zeroize();
+        self.4.zeroize();
+    }
+}
+
+impl<A: Filler, B: Filler, C: Filler, D: Filler, E: Filler> Filler for (A, B, C, D, E) {
+    fn filler() -> Self {
+        (A::filler(), B::filler(), C::filler(), D::filler(), E::filler())
+    }
+}
+
+impl<A: ZeroizeOnDrop, B: ZeroizeOnDrop, C: ZeroizeOnDrop, D: ZeroizeOnDrop, E: ZeroizeOnDrop> ZeroizeOnDrop for (A, B, C, D, E) {}
+
+impl<A: Zeroize, B: Zeroize, C: Zeroize, D: Zeroize, E: Zeroize, F: Zeroize> Zeroize for (A, B, C, D, E, F) {
+    ghost zeroed = {
+        λ it.
+            (A-Zeroize.zeroed it.0, B-Zeroize.zeroed it.1, C-Zeroize.zeroed it.2, D-Zeroize.zeroed it.3,
+             E-Zeroize.zeroed it.4, F-Zeroize.zeroed it.5)
+    };
+
+    fn zeroize(&mut self) {
+        self.0.zeroize();
+        self.1.zeroize();
+        self.2.zeroize();
+        self.3.zeroize();
+        self.4.zeroize();
+        self.5.zeroize();
+    }
+}
+
+impl<A: Filler, B: Filler, C: Filler, D: Filler, E: Filler, F: Filler> Filler for (A, B, C, D, E, F) {
+    fn filler() -> Self {
+        (A::filler(), B::filler(), C::filler(), D::filler(), E::filler(), F::filler())
+    }
+}
+
+impl<A: ZeroizeOnDrop, B: ZeroizeOnDrop, C: ZeroizeOnDrop, D: ZeroizeOnDrop, E: ZeroizeOnDrop, F: ZeroizeOnDrop> ZeroizeOnDrop for (A, B, C, D, E, F) {}
+
+impl<A: Zeroize, B: Zeroize, C: Zeroize, D: Zeroize, E: Zeroize, F: Zeroize, G: Zeroize> Zeroize for (A, B, C, D, E, F, G) {
+    ghost zeroed = {
+        λ it.
+            (A-Zeroize.zeroed it.0, B-Zeroize.zeroed it.1, C-Zeroize.zeroed it.2, D-Zeroize.zeroed it.3,
+             E-Zeroize.zeroed it.4, F-Zeroize.zeroed it.5, G-Zeroize.zeroed it.6)
+    };
+
+    fn zeroize(&mut self) {
+        self.0.zeroize();
+        self.1.zeroize();
+        self.2.zeroize();
+        self.3.zeroize();
+        self.4.zeroize();
+        self.5.zeroize();
+        self.6.zeroize();
+    }
+}
+
+impl<A: Filler, B: Filler, C: Filler, D: Filler, E: Filler, F: Filler, G: Filler> Filler for (A, B, C, D, E, F, G) {
+    fn filler() -> Self {
+        (A::filler(), B::filler(), C::filler(), D::filler(), E::filler(), F::filler(), G::filler())
+    }
+}
+
+impl<A: ZeroizeOnDrop, B: ZeroizeOnDrop, C: ZeroizeOnDrop, D: ZeroizeOnDrop, E: ZeroizeOnDrop, F: ZeroizeOnDrop, G: ZeroizeOnDrop> ZeroizeOnDrop for (A, B, C, D, E, F, G) {}
+
+impl<A: Zeroize, B: Zeroize, C: Zeroize, D: Zeroize, E: Zeroize, F: Zeroize, G: Zeroize, H: Zeroize> Zeroize for (A, B, C, D, E, F, G, H) {
+    ghost zeroed = {
+        λ it.
+            (A-Zeroize.zeroed it.0, B-Zeroize.zeroed it.1, C-Zeroize.zeroed it.2, D-Zeroize.zeroed it.3,
+             E-Zeroize.zeroed it.4, F-Zeroize.zeroed it.5, G-Zeroize.zeroed it.6, H-Zeroize.zeroed it.7)
+    };
+
+    fn zeroize(&mut self) {
+        self.0.zeroize();
+        self.1.zeroize();
+        self.2.zeroize();
+        self.3.zeroize();
+        self.4.zeroize();
+        self.5.zeroize();
+        self.6.zeroize();
+        self.7.zeroize();
+    }
+}
+
+impl<A: Filler, B: Filler, C: Filler, D: Filler, E: Filler, F: Filler, G: Filler, H: Filler> Filler for (A, B, C, D, E, F, G, H) {
+    fn filler() -> Self {
+        (A::filler(), B::filler(), C::filler(), D::filler(), E::filler(), F::filler(), G::filler(), H::filler())
+    }
+}
+
+impl<A: ZeroizeOnDrop, B: ZeroizeOnDrop, C: ZeroizeOnDrop, D: ZeroizeOnDrop, E: ZeroizeOnDrop, F: ZeroizeOnDrop, G: ZeroizeOnDrop, H: ZeroizeOnDrop> ZeroizeOnDrop for (A, B, C, D, E, F, G, H) {}
+
+impl<A: Zeroize, B: Zeroize, C: Zeroize, D: Zeroize, E: Zeroize, F: Zeroize, G: Zeroize, H: Zeroize, I: Zeroize> Zeroize for (A, B, C, D, E, F, G, H, I) {
+    ghost zeroed = {
+        λ it.
+            (A-Zeroize.zeroed it.0, B-Zeroize.zeroed it.1, C-Zeroize.zeroed it.2, D-Zeroize.zeroed it.3,
+             E-Zeroize.zeroed it.4, F-Zeroize.zeroed it.5, G-Zeroize.zeroed it.6, H-Zeroize.zeroed it.7,
+             I-Zeroize.zeroed it.8)
+    };
+
+    fn zeroize(&mut self) {
+        self.0.zeroize();
+        self.1.zeroize();
+        self.2.zeroize();
+        self.3.zeroize();
+        self.4.zeroize();
+        self.5.zeroize();
+        self.6.zeroize();
+        self.7.zeroize();
+        self.8.zeroize();
+    }
+}
+
+impl<A: Filler, B: Filler, C: Filler, D: Filler, E: Filler, F: Filler, G: Filler, H: Filler, I: Filler> Filler for (A, B, C, D, E, F, G, H, I) {
+    fn filler() -> Self {
+        (A::filler(), B::filler(), C::filler(), D::filler(), E::filler(), F::filler(), G::filler(), H::filler(), I::filler())
+    }
+}
+
+impl<A: ZeroizeOnDrop, B: ZeroizeOnDrop, C: ZeroizeOnDrop, D: ZeroizeOnDrop, E: ZeroizeOnDrop, F: ZeroizeOnDrop, G: ZeroizeOnDrop, H: ZeroizeOnDrop, I: ZeroizeOnDrop> ZeroizeOnDrop for (A, B, C, D, E, F, G, H, I) {}
+
+impl<A: Zeroize, B: Zeroize, C: Zeroize, D: Zeroize, E: Zeroize, F: Zeroize, G: Zeroize, H: Zeroize, I: Zeroize, J: Zeroize> Zeroize for (A, B, C, D, E, F, G, H, I, J) {
+    ghost zeroed = {
+        λ it.
+            (A-Zeroize.zeroed it.0, B-Zeroize.zeroed it.1, C-Zeroize.zeroed it.2, D-Zeroize.zeroed it.3,
+             E-Zeroize.zeroed it.4, F-Zeroize.zeroed it.5, G-Zeroize.zeroed it.6, H-Zeroize.zeroed it.7,
+             I-Zeroize.zeroed it.8, J-Zeroize.zeroed it.9)
+    };
+
+    fn zeroize(&mut self) {
+        self.0.zeroize();
+        self.1.zeroize();
+        self.2.zeroize();
+        self.3.zeroize();
+        self.4.zeroize();
+        self.5.zeroize();
+        self.6.zeroize();
+        self.7.zeroize();
+        self.8.zeroize();
+        self.9.zeroize();
+    }
+}
+
+impl<A: Filler, B: Filler, C: Filler, D: Filler, E: Filler, F: Filler, G: Filler, H: Filler, I: Filler, J: Filler> Filler for (A, B, C, D, E, F, G, H, I, J) {
+    fn filler() -> Self {
+        (A::filler(), B::filler(), C::filler(), D::filler(), E::filler(), F::filler(), G::filler(), H::filler(), I::filler(), J::filler())
+    }
+}
+
+impl<A: ZeroizeOnDrop, B: ZeroizeOnDrop, C: ZeroizeOnDrop, D: ZeroizeOnDrop, E: ZeroizeOnDrop, F: ZeroizeOnDrop, G: ZeroizeOnDrop, H: ZeroizeOnDrop, I: ZeroizeOnDrop, J: ZeroizeOnDrop> ZeroizeOnDrop for (A, B, C, D, E, F, G, H, I, J) {}

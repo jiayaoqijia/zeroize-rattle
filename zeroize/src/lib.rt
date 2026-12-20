@@ -1,0 +1,136 @@
+// Copyright 2026 The zeroize-rattle Authors
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! Sets values to zero, as the Rust crate `zeroize` does, with a contract that says what each value is afterwards.
+//!
+//! A contract can say what a value is, and not that the machine code still writes it. Each write here is followed by
+//! `optimization_barrier`, and `tests/kept_stores` looks for the writes in an optimized program.
+
+#![targets("x86_64-linux")]
+#![total]
+
+mod scalars;
+mod tuples;
+mod vectors;
+mod wrapper;
+
+pub use vectors::Filler;
+pub use wrapper::Zeroizing;
+
+ghost { from native.List use replicate };
+ghost { from std.List use map };
+
+/// A value that can be set to zero in place.
+pub trait Zeroize {
+    /// The value that `zeroize` leaves.
+    ghost zeroed: { Self → Self };
+
+    /// Sets the value to its zero, with writes that the optimizer is told to keep.
+    fn zeroize(&mut self)
+        ensures { self.new ≡ zeroed self.old };
+
+    /// Zeroizes a whole slice in one fill, if this type can, and says whether it did. The Rust crate has no such
+    /// method, and an impl needn't write it: only a type whose zero is one fixed value, like a number, gives one.
+    #[inline]
+    fn zeroize_in_bulk(_items: &mut [Self]) -> bool
+        ensures { _items.new ≡ cond result (map zeroed _items.old) _items.old }
+    {
+        false
+    }
+}
+
+/// Says that a type zeroizes itself when it is dropped. As in the Rust crate, it is only a mark.
+pub trait ZeroizeOnDrop {}
+
+/// Shows a value to the optimizer as one that may be read later, so that the writes before this call are kept.
+///
+/// No contract can say that. `core::hint::black_box` is what Rattle has for it.
+#[inline]
+pub fn optimization_barrier<T>(value: &T) {
+    core::hint::black_box(value);
+}
+
+/// Sets every byte to 0, in one fill. It is never inlined, so its writes can't be seen as dead by a caller whose
+/// buffer is about to end, and it shows the slice to the barrier as well.
+#[inline(never)]
+pub fn zeroize_bytes(bytes: &mut [u8])
+    ensures { bytes.new ≡ replicate (length bytes.old) 0 }
+{
+    core::slice::fill_bytes(bytes, 0);
+    let seen: &[u8] = bytes;
+    core::hint::black_box(seen);
+}
+
+/// The same for any type that is copied: one fill, in a function that is never inlined, and then the barrier.
+#[inline(never)]
+pub(crate) fn wipe<T: Copy>(items: &mut [T], zero: T)
+    ensures { items.new ≡ replicate (length items.old) zero }
+{
+    core::slice::fill_copies(items, zero);
+    let seen: &[T] = items;
+    core::hint::black_box(seen);
+}
+
+/// Overwrites `N` bytes of stack with zeros. As in the crate, what it covers depends on the frames of the code
+/// that ran before, so it has no contract.
+#[inline(never)]
+pub fn zeroize_stack<const N: usize>() {
+    let buffer = [0u8; N];
+    optimization_barrier(&buffer);
+}
+
+/// Zeroizes each element of a slice, one after another. This stands for the crate's `Zeroize` on `[Z]` and on
+/// `IterMut<Z>`, since a slice is no type of its own in Rattle.
+pub fn zeroize_slice<Z: Zeroize>(items: &mut [Z])
+    ensures { items.new ≡ map Z-Zeroize.zeroed items.old }
+{
+    if !Z::zeroize_in_bulk(items) {
+        zeroize_each(items);
+    }
+}
+
+/// One element after another, each by its own `zeroize`.
+fn zeroize_each<Z: Zeroize>(items: &mut [Z])
+    ensures { items.new ≡ map Z-Zeroize.zeroed items.old }
+{
+    let mut i = 0;
+    while i < items.len() {
+        items[i].zeroize();
+        i += 1;
+    }
+}
+
+impl Zeroize for () {
+    ghost zeroed = { λ it. it };
+
+    #[inline]
+    fn zeroize(&mut self) {}
+}
+
+impl ZeroizeOnDrop for () {}
+
+impl<Z: Zeroize, const N: usize> Zeroize for [Z; N] {
+    ghost zeroed = { map Z-Zeroize.zeroed };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        zeroize_slice(self.as_mut_slice());
+    }
+}
+
+impl<Z: ZeroizeOnDrop, const N: usize> ZeroizeOnDrop for [Z; N] {}
+
+impl<Z: Zeroize + Drop> Zeroize for Option<Z> {
+    ghost zeroed = { λ _. None };
+
+    /// The value inside is zeroized where it lies, and then the option is set to `None`.
+    fn zeroize(&mut self) {
+        if let Some(value) = self {
+            value.zeroize();
+        }
+        *self = None;
+        optimization_barrier(self);
+    }
+}
+
+impl<Z: ZeroizeOnDrop> ZeroizeOnDrop for Option<Z> {}

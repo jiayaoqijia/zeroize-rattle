@@ -1,0 +1,27 @@
+-- Copyright 2026 The zeroize-rattle Authors
+-- SPDX-License-Identifier: GPL-3.0-only
+
+-- What each loop keeps, and why it ends.
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ◌-◌, ◌≤◌
+from Rattle.zeroize.crate.given use vectors-fill_spare-given, zeroize_each-given
+from native.List use drop, length, take
+from std.List use map, ◌++◌
+from std.Path use ◌≡◌
+
+abbrev pub zeroize_each {𝓁} : (generics : _) → zeroize_each-given {𝓁, _} generics
+zeroize_each generics = record {
+  loop-i = λ now.
+    (now.i ≤ length now.items.old)
+    × (now.items.old ≡ map generics.Z-Zeroize.zeroed (take now.i now.args.items.old) ++ drop now.i now.args.items.old);
+  loop-i-measure = λ now. length now.items - now.i;
+}
+
+abbrev pub vectors-fill_spare {𝓁} : (generics : _) → vectors-fill_spare-given {𝓁, _} generics
+vectors-fill_spare generics = record {
+  loop-items = λ now.
+    (length now.args.items.old ≤ length now.items.old)
+    × (take (length now.args.items.old) now.items.old ≡ now.args.items.old);
+}

@@ -1,0 +1,86 @@
+// Copyright 2026 The zeroize-rattle Authors
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! `Vec` and `String`. A contract sees a vector as the list of its elements, so it can say that the vector is
+//! empty afterwards, and nothing about the room beyond its length. The code overwrites that room all the same.
+
+use crate::{Zeroize, ZeroizeOnDrop, zeroize_slice};
+
+/// A type that can make a value to overwrite a vector's unused room with. The Rust crate has no such trait: it
+/// writes zero bytes there through a raw pointer, and this port has no unsafe code.
+pub trait Filler: Zeroize {
+    /// Any value. It is zeroized where it lies before the vector is emptied.
+    fn filler() -> Self;
+}
+
+/// Pushes fillers until the vector is as long as its capacity, which never allocates.
+fn fill_spare<Z: Filler + Drop>(items: &mut Vec<Z>)
+    ensures { take (length items.old) items.new ≡ items.old }
+{
+    let spare = items.capacity() - items.len();
+    for _ in 0..spare {
+        match items.push_within_capacity(Z::filler()) {
+            Ok(()) => {}
+            Err(_) => {}
+        }
+    }
+}
+
+impl<Z: Filler + Drop> Zeroize for Vec<Z> {
+    ghost zeroed = { λ _. [] };
+
+    /// Zeroizes every element and the unused room, and leaves the vector empty with the capacity that it had.
+    fn zeroize(&mut self) {
+        fill_spare(self);
+        zeroize_slice(self.as_mut_slice());
+        self.clear();
+    }
+}
+
+impl<Z: Filler + Drop> Filler for Vec<Z> {
+    #[inline]
+    fn filler() -> Vec<Z> {
+        Vec::new()
+    }
+}
+
+impl<Z: ZeroizeOnDrop> ZeroizeOnDrop for Vec<Z> {}
+
+impl Zeroize for String {
+    ghost zeroed = { λ _. [] };
+
+    /// Zeroizes the bytes and the unused room, and leaves the text empty in the buffer that it had.
+    fn zeroize(&mut self) {
+        let mut bytes = core::mem::replace(self, String::new()).into_bytes();
+        bytes.zeroize();
+        match String::from_utf8(bytes) {
+            Ok(text) => *self = text,
+            Err(_) => {}
+        }
+    }
+}
+
+impl Filler for String {
+    #[inline]
+    fn filler() -> String {
+        String::new()
+    }
+}
+
+impl<Z: Filler, const N: usize> Filler for [Z; N] {
+    fn filler() -> [Z; N] {
+        core::array::from_fn(|_| Z::filler())
+    }
+}
+
+impl<Z: Zeroize + Drop> Filler for Option<Z> {
+    #[inline]
+    fn filler() -> Option<Z> {
+        None
+    }
+}
+
+impl Filler for () {
+    #[inline]
+    fn filler() {}
+}

@@ -1,0 +1,21 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# The optimized program, where the compiler removes dead stores.
+rattle_binary(
+    name = "kept_stores",
+    deps = [
+        "@rattle//library/std",
+        "//zeroize:zeroize",
+    ],
+    o3 = True,
+)
+
+# The same source with the baseline generator.
+rattle_binary(
+    name = "kept_stores_plain",
+    srcs = glob(["src/**"]),
+    deps = [
+        "@rattle//library/std",
+        "//zeroize:zeroize",
+    ],
+)

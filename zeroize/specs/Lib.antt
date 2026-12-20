@@ -1,0 +1,18 @@
+-- Copyright 2026 The zeroize-rattle Authors
+-- SPDX-License-Identifier: GPL-3.0-only
+
+-- What "zeroized" means, in the words that the contracts use.
+--
+-- Each type says what `zeroize` leaves by the ghost member `zeroed` of the trait `Zeroize`, in the source:
+--
+--   a number                0 (`pos 0` for a signed one, and the float whose bits are all 0)
+--   `bool`, `char`          `false`, and the character 0
+--   `()`                    itself
+--   `[Z; N]` and a slice    `map zeroed`: each element zeroized, and the same length
+--   a tuple                 each part zeroized
+--   `Option<Z>`             `None`
+--   `Vec<Z>` and `String`   `[]`: empty
+--   `Zeroizing<Z>`          what `Z` says
+--
+-- `Lemmas` has what follows from these for a caller.
+pub mod Lemmas

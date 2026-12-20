@@ -1,0 +1,75 @@
+// Copyright 2026 The zeroize-rattle Authors
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! `Zeroizing<Z>`, which zeroizes its value when it is dropped.
+
+use crate::vectors::Filler;
+use crate::{Zeroize, ZeroizeOnDrop};
+use std::marker::Model;
+use std::ops::{Deref, DerefMut};
+
+/// A value that is zeroized when it goes out of scope. A contract sees just the value.
+pub struct Zeroizing<Z: Zeroize + Drop>(Z);
+
+impl<Z: Zeroize + Drop> Model for Zeroizing<Z> {
+    ghost Value = { Z };
+    ghost Zeroizing = { λ value. value };
+}
+
+impl<Z: Zeroize + Drop> Zeroizing<Z> {
+    /// Wraps a value. Moving it in may leave a copy of its bytes where it was.
+    #[inline(always)]
+    pub fn new(value: Z) -> Self
+        ensures { result ≡ value }
+    {
+        Zeroizing(value)
+    }
+}
+
+impl<Z: Zeroize + Drop> Deref for Zeroizing<Z> {
+    type Target = Z;
+
+    ghost deref_gives = { λ it target. target ≡ it };
+
+    #[inline(always)]
+    fn deref(&self) -> &Z {
+        &self.0
+    }
+}
+
+impl<Z: Zeroize + Drop> DerefMut for Zeroizing<Z> {
+    ghost deref_mut_gives = { λ it target. target ≡ it };
+    ghost writes_back = { λ _ target after. after ≡ target };
+
+    #[inline(always)]
+    fn deref_mut(&mut self) -> &mut Z {
+        &mut self.0
+    }
+}
+
+impl<Z: Zeroize + Drop> Zeroize for Zeroizing<Z> {
+    ghost zeroed = { Z-Zeroize.zeroed };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        self.0.zeroize();
+    }
+}
+
+impl<Z: Filler + Drop> Filler for Zeroizing<Z> {
+    #[inline]
+    fn filler() -> Zeroizing<Z> {
+        Zeroizing(Z::filler())
+    }
+}
+
+impl<Z: Zeroize + Drop> ZeroizeOnDrop for Zeroizing<Z> {}
+
+impl<Z: Zeroize + Drop> Drop for Zeroizing<Z> {
+    /// What is handed on to be dropped is the zeroized value, and not the one that the wrapper held.
+    ghost dropped = { λ it. Z-Drop.dropped (Z-Zeroize.zeroed it) };
+
+    fn drop(&mut self) {
+        self.0.zeroize();
+    }
+}

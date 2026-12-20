@@ -1,0 +1,31 @@
+-- Copyright 2026 The zeroize-rattle Authors
+-- SPDX-License-Identifier: GPL-3.0-only
+
+-- One turn of the loop that zeroizes a slice in place.
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌
+from RattleGenerated.Prelude use List, Some, [], ◌∷◌, ◌≡◌
+from native.List use drop, get_elem?, set, take
+from std.List use map, ◌++◌
+from std.Path use ap, refl, subst, sym, ◌∙◌
+
+-- Element `i` of a list whose first `i` elements are done is still the old one, and doing it gives the next list.
+pub done-step {ℓ} : {A : Type ℓ} (f : A → A) (o : List A) (i : ℕ) (v : A)
+    → get_elem? (map f (take i o) ++ drop i o) i ≡ Some v
+    → set (map f (take i o) ++ drop i o) i (f v) ≡ map f (take (suc i) o) ++ drop (suc i) o
+done-step f [] zero v found = absurd (grind only found)
+done-step f [] (suc i) v found = absurd (grind only found)
+done-step f (x ∷ r) zero v found = ap (λ it. f it ∷ r) (sym (cc only found))
+done-step f (x ∷ r) (suc i) v found = ap (λ it. f x ∷ it) (done-step f r i v found)
+
+pub done-next {ℓ} : {A : Type ℓ} (f : A → A) (o xs : List A) (i : ℕ) (v w : A)
+    → xs ≡ map f (take i o) ++ drop i o
+    → get_elem? xs i ≡ Some v
+    → w ≡ f v
+    → set xs i w ≡ map f (take (i + 1) o) ++ drop (i + 1) o
+done-next f o xs i v w is found gives =
+    let next : suc i ≡ i + 1 = omega in
+    let at : get_elem? (map f (take i o) ++ drop i o) i ≡ Some v = subst (λ it. get_elem? it i ≡ Some v) is found in
+    ap (λ it. set it i w) is
+      ∙ ap (set (map f (take i o) ++ drop i o) i) gives
+      ∙ done-step f o i v at
+      ∙ ap (λ n. map f (take n o) ++ drop n o) next

@@ -1,0 +1,69 @@
+-- Copyright 2026 The zeroize-rattle Authors
+-- SPDX-License-Identifier: GPL-3.0-only
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+pub mod Lists
+
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.zeroize.crate.proofs.Lists use done-next
+from Rattle.zeroize.specs.Lemmas use same-zero
+
+from Prim.Native.Nat use ◌+◌, ◌≤◌
+from Rattle.zeroize.crate.needs use
+    vectors-fill_spare-loop-items-init-goal, vectors-fill_spare-loop-items-preserved-goal, zeroize_each-loop-i-preserved-goal,
+    zeroize_each-returns-goal
+from native.List use
+    drop, drop_of_length-le, length, length-append, length-set, set, take, take-append_of_le, take-length,
+    take_of_length-le
+from std.List use append-nil, map, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr
+from std.Path use ap, subst, sym, ◌∙◌, ◌≡◌
+
+pub ruleset default_tactic = (auto, same-zero)
+
+pub zeroize_each-loop-i-preserved {𝓁} : zeroize_each-loop-i-preserved-goal {𝓁}
+zeroize_each-loop-i-preserved generics known =
+    let f = generics.Z-Zeroize.zeroed in
+    let o = known.args.items.old in
+    let xs = known.loop-i.items in
+    let i = known.loop-i.i in
+    let w = known.borrow-zeroize.new in
+    let fits : known.i.result ≤ length (set xs i w) =
+      omega only (known.i.is, known.loop-i-test.is, known.len.ensures.value, length-set xs i w) in
+    let next : set xs i w ≡ map f (take (i + 1) o) ++ drop (i + 1) o =
+      done-next f o xs i known.element-items.value w known.loop-i.invariant.1 known.element-items.is
+        known.zeroize.ensures.value in
+    (fits, subst (λ n. set xs i w ≡ map f (take n o) ++ drop n o) (sym known.i.is) next)
+
+pub zeroize_each-returns {𝓁} : zeroize_each-returns-goal {𝓁}
+zeroize_each-returns generics known =
+    let f = generics.Z-Zeroize.zeroed in
+    let o = known.args.items.old in
+    let n = known.loop-i.i in
+    let full : length o ≤ n =
+      omega only (known.loop-i-test.is, known.len.ensures.value, known.loop-i.items-keeps_length) in
+    known.end-items
+      ∙ known.loop-i.invariant.1
+      ∙ ap (λ it. map f it ++ drop n o) (take_of_length-le o full)
+      ∙ ap (λ it. map f o ++ it) (drop_of_length-le o full)
+      ∙ append-nil (map f o)
+
+pub vectors-fill_spare-loop-items-init {𝓁} : vectors-fill_spare-loop-items-init-goal {𝓁}
+vectors-fill_spare-loop-items-init generics known = (omega, take-length known.args.items.old)
+
+pub vectors-fill_spare-loop-items-preserved {𝓁} : vectors-fill_spare-loop-items-preserved-goal {𝓁}
+vectors-fill_spare-loop-items-preserved generics known =
+    let o = known.args.items.old in
+    let xs = known.loop-items.items in
+    let kept = known.loop-items.invariant in
+    elim known.push_within_capacity.ensures.value [
+      | inl pushed ↦
+        let longer : length o ≤ length known.borrow-push_within_capacity.new =
+          omega only (kept.0, ap length pushed.1, length-append xs [ known.filler.result ]) in
+        (longer,
+          ap (take (length o)) pushed.1 ∙ take-append_of_le (length o) xs [ known.filler.result ] kept.0 ∙ kept.1)
+      | inr full ↦
+        (subst (λ it. length o ≤ length it) (sym full.1) kept.0, ap (take (length o)) full.1 ∙ kept.1)
+    ]

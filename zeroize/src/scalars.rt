@@ -1,0 +1,377 @@
+// Copyright 2026 The zeroize-rattle Authors
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! The numbers, `bool` and `char`. Each is set to its zero, and then shown to the optimizer's barrier. A slice of
+//! them is filled in one call.
+
+use crate::{Filler, Zeroize, optimization_barrier, wipe, zeroize_bytes};
+
+ghost { from Rattle.core.specs.Numbers.F64 use narrow_zero, zero as float_zero };
+
+impl Zeroize for u8 {
+    ghost zeroed = { λ _. 0 };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = 0;
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [u8]) -> bool {
+        zeroize_bytes(items);
+        true
+    }
+}
+
+impl Filler for u8 {
+    #[inline]
+    fn filler() -> u8 {
+        0
+    }
+}
+
+impl Zeroize for u16 {
+    ghost zeroed = { λ _. 0 };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = 0;
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [u16]) -> bool {
+        wipe(items, 0);
+        true
+    }
+}
+
+impl Filler for u16 {
+    #[inline]
+    fn filler() -> u16 {
+        0
+    }
+}
+
+impl Zeroize for u32 {
+    ghost zeroed = { λ _. 0 };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = 0;
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [u32]) -> bool {
+        wipe(items, 0);
+        true
+    }
+}
+
+impl Filler for u32 {
+    #[inline]
+    fn filler() -> u32 {
+        0
+    }
+}
+
+impl Zeroize for u64 {
+    ghost zeroed = { λ _. 0 };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = 0;
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [u64]) -> bool {
+        wipe(items, 0);
+        true
+    }
+}
+
+impl Filler for u64 {
+    #[inline]
+    fn filler() -> u64 {
+        0
+    }
+}
+
+impl Zeroize for u128 {
+    ghost zeroed = { λ _. 0 };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = 0;
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [u128]) -> bool {
+        wipe(items, 0);
+        true
+    }
+}
+
+impl Filler for u128 {
+    #[inline]
+    fn filler() -> u128 {
+        0
+    }
+}
+
+impl Zeroize for usize {
+    ghost zeroed = { λ _. 0 };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = 0;
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [usize]) -> bool {
+        wipe(items, 0);
+        true
+    }
+}
+
+impl Filler for usize {
+    #[inline]
+    fn filler() -> usize {
+        0
+    }
+}
+
+impl Zeroize for i8 {
+    ghost zeroed = { λ _. pos 0 };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = 0;
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [i8]) -> bool {
+        wipe(items, 0);
+        true
+    }
+}
+
+impl Filler for i8 {
+    #[inline]
+    fn filler() -> i8 {
+        0
+    }
+}
+
+impl Zeroize for i16 {
+    ghost zeroed = { λ _. pos 0 };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = 0;
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [i16]) -> bool {
+        wipe(items, 0);
+        true
+    }
+}
+
+impl Filler for i16 {
+    #[inline]
+    fn filler() -> i16 {
+        0
+    }
+}
+
+impl Zeroize for i32 {
+    ghost zeroed = { λ _. pos 0 };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = 0;
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [i32]) -> bool {
+        wipe(items, 0);
+        true
+    }
+}
+
+impl Filler for i32 {
+    #[inline]
+    fn filler() -> i32 {
+        0
+    }
+}
+
+impl Zeroize for i64 {
+    ghost zeroed = { λ _. pos 0 };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = 0;
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [i64]) -> bool {
+        wipe(items, 0);
+        true
+    }
+}
+
+impl Filler for i64 {
+    #[inline]
+    fn filler() -> i64 {
+        0
+    }
+}
+
+impl Zeroize for i128 {
+    ghost zeroed = { λ _. pos 0 };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = 0;
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [i128]) -> bool {
+        wipe(items, 0);
+        true
+    }
+}
+
+impl Filler for i128 {
+    #[inline]
+    fn filler() -> i128 {
+        0
+    }
+}
+
+impl Zeroize for isize {
+    ghost zeroed = { λ _. pos 0 };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = 0;
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [isize]) -> bool {
+        wipe(items, 0);
+        true
+    }
+}
+
+impl Filler for isize {
+    #[inline]
+    fn filler() -> isize {
+        0
+    }
+}
+
+impl Zeroize for bool {
+    ghost zeroed = { λ _. false };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = false;
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [bool]) -> bool {
+        wipe(items, false);
+        true
+    }
+}
+
+impl Filler for bool {
+    #[inline]
+    fn filler() -> bool {
+        false
+    }
+}
+
+impl Zeroize for char {
+    ghost zeroed = { λ _. 0 };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = '\0';
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [char]) -> bool {
+        wipe(items, '\0');
+        true
+    }
+}
+
+impl Filler for char {
+    #[inline]
+    fn filler() -> char {
+        '\0'
+    }
+}
+
+impl Zeroize for f32 {
+    ghost zeroed = { λ _. narrow_zero };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = 0.0;
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [f32]) -> bool {
+        wipe(items, 0.0);
+        true
+    }
+}
+
+impl Filler for f32 {
+    #[inline]
+    fn filler() -> f32 {
+        0.0
+    }
+}
+
+impl Zeroize for f64 {
+    ghost zeroed = { λ _. float_zero };
+
+    #[inline]
+    fn zeroize(&mut self) {
+        *self = 0.0;
+        optimization_barrier(self);
+    }
+
+    #[inline]
+    fn zeroize_in_bulk(items: &mut [f64]) -> bool {
+        wipe(items, 0.0);
+        true
+    }
+}
+
+impl Filler for f64 {
+    #[inline]
+    fn filler() -> f64 {
+        0.0
+    }
+}

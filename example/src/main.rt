@@ -1,0 +1,91 @@
+// Copyright 2026 The zeroize-rattle Authors
+// SPDX-License-Identifier: GPL-3.0-only
+
+//! Zeroizes a few values, and proves something about a function that does.
+
+#![targets("x86_64-linux")]
+
+use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
+
+ghost { from native.List use get_elem?, replicate };
+ghost { from std.List use map };
+
+/// Uses a key once and wipes it. The contract says that every byte of the key is 0 afterwards.
+#[total]
+pub fn spend(key: &mut [u8; 32]) -> u8
+    ensures wiped { key.new ≡ replicate 32 0 }
+    ensures used { get_elem? key.old 0 ≡ Some result }
+{
+    let first = key[0];
+    key.zeroize();
+    first
+}
+
+/// A type of your own. There is no derive, so the impl names each field, and `zeroed` says what is left.
+pub struct Session {
+    key: [u8; 16],
+    uses: u32,
+}
+
+impl Zeroize for Session {
+    ghost zeroed = { λ it. record { key = map (λ _. 0) it.key; uses = 0 } };
+
+    #[total]
+    fn zeroize(&mut self) {
+        self.key.zeroize();
+        self.uses.zeroize();
+    }
+}
+
+/// Zeroized where it goes out of scope.
+impl Drop for Session {
+    #[total]
+    fn drop(&mut self) {
+        self.zeroize();
+    }
+}
+
+impl ZeroizeOnDrop for Session {}
+
+#[unconfined]
+fn main() {
+    let mut key = [7u8; 32];
+    assert!(spend(&mut key) == 7);
+    assert!(key == [0u8; 32]);
+
+    let mut numbers = (5u8, -3i64, true, 'x');
+    numbers.zeroize();
+    assert!(numbers == (0, 0, false, '\0'));
+
+    let mut pin = Some(1234u32);
+    pin.zeroize();
+    assert!(pin.is_none());
+
+    let mut words: Vec<u32> = Vec::with_capacity(8);
+    words.push(0xdead_beef);
+    words.zeroize();
+    assert!(words.is_empty());
+    assert!(words.capacity() == 8);
+
+    let mut password = String::from("hunter2");
+    password.zeroize();
+    assert!(password.is_empty());
+
+    let mut bytes = [1u8, 2, 3];
+    zeroize::zeroize_bytes(&mut bytes);
+    assert!(bytes == [0, 0, 0]);
+
+    {
+        let mut secret = Zeroizing::new([0u8; 5]);
+        secret.copy_from_slice(&[1, 2, 3, 4, 5]);
+        assert!(*secret == [1, 2, 3, 4, 5]);
+        // `secret` is zeroized here, where it is dropped.
+    }
+
+    let mut session = Session { key: [9; 16], uses: 3 };
+    session.zeroize();
+    assert!(session.key == [0u8; 16]);
+    assert!(session.uses == 0);
+
+    println!("all zeroized");
+}

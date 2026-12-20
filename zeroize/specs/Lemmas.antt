@@ -1,0 +1,28 @@
+-- Copyright 2026 The zeroize-rattle Authors
+-- SPDX-License-Identifier: GPL-3.0-only
+
+-- Laws for callers.
+from Prim.Native.Nat use suc, zero, ℕ, ◌<◌
+from RattleGenerated.Prelude use List, Some, [], ◌∷◌, ◌≡◌
+from native.List use get_elem?, length, replicate
+from std.List use map
+from std.Path use ap, refl
+
+-- A list whose elements all become one value is that value, repeated. So a zeroized array of numbers is all 0.
+pub same-zero {ℓ} : {A : Type ℓ} (z : A) (items : List A) → map (λ _. z) items ≡ replicate (length items) z
+unfolding replicate
+same-zero z [] = refl
+same-zero z (x ∷ rest) = ap (λ it. z ∷ it) (same-zero z rest)
+
+-- Zeroizing a slice keeps its length.
+pub same-length {ℓ} : {A : Type ℓ} (f : A → A) (items : List A) → length (map f items) ≡ length items
+same-length f [] = refl
+same-length f (x ∷ rest) = ap suc (same-length f rest)
+
+-- Each element of a zeroized slice is the zeroized element.
+pub each-zeroed {ℓ} : {A : Type ℓ} (f : A → A) (items : List A) (i : ℕ) (x : A)
+    → get_elem? items i ≡ Some x → get_elem? (map f items) i ≡ Some (f x)
+each-zeroed f [] zero x found = absurd (grind only found)
+each-zeroed f [] (suc i) x found = absurd (grind only found)
+each-zeroed f (y ∷ rest) zero x found = ap (λ it. Some (f it)) (cc only found)
+each-zeroed f (y ∷ rest) (suc i) x found = each-zeroed f rest i x found

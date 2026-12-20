@@ -1,0 +1,12 @@
+{
+  "name": "zeroize-rattle",
+  "version": "0.1.0",
+  "description": "Use zeroize-rattle, the zeroize crate for Rattle: values set to zero in place with proved contracts, and stores that the optimizer is told to keep.",
+  "author": {
+    "name": "jiayaoqijia",
+    "url": "https://github.com/jiayaoqijia"
+  },
+  "license": "GPL-3.0-only",
+  "homepage": "https://github.com/jiayaoqijia/zeroize-rattle",
+  "repository": "https://github.com/jiayaoqijia/zeroize-rattle"
+}
