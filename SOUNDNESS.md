@@ -12,6 +12,10 @@ has the details.
 0, each element of an array and each part of a tuple zeroized, `None` for an `Option`, and empty for a `Vec` and a
 `String`.
 
+For an `Option`, a `Vec` and a `String` that is all the contract says. That what they held was overwritten before
+they were emptied is in the code and in no contract: a `Vec` that is only cleared passes the build too. The test
+`tests/kept_stores` checks it.
+
 **`zeroize_slice` and `zeroize_bytes` leave each element zeroized**, in a slice of the same length.
 
 **`Zeroizing<Z>` is its value.** `new` gives it, `Deref` reads it and `DerefMut` writes it. When the wrapper is

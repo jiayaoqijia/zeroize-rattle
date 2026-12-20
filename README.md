@@ -50,7 +50,9 @@
 > **This library makes two promises, and only the first is proved.**
 >
 > 1. *What the value is afterwards.* After `zeroize()` each element is zero, a `Vec` and a `String` are empty, and
->    a `Zeroizing` zeroizes its value when it is dropped. This is proved, for every input.
+>    a `Zeroizing` zeroizes its value when it is dropped. This is proved, for every input. For a `Vec`, a `String`
+>    and an `Option` the proof says only that they are empty or `None` afterwards. That what they held was
+>    overwritten first is **tested, not proved**.
 > 2. *That the compiler keeps the stores.* A value that is zeroized just before it goes out of scope is never read
 >    again, so an optimizer may remove the writes. No contract can say that it didn't. Rattle has no volatile write,
 >    and its optimizer does remove such stores. It has `black_box` and `#[inline(never)]`, and this library uses
@@ -293,9 +295,12 @@ Nothing panics, and every call ends. [`zeroize/specs/Lemmas.antt`](zeroize/specs
 [`example`](example) uses the first one, for a function whose own contract says that its key is 32 zeros afterwards.
 It also has a struct with an impl written by hand.
 
-Two things are in the code and in no contract. The first is the room of a `Vec` beyond its length: Rattle's model of
-a `Vec` is the list of its elements, and `capacity()` promises only that it is at least the length. The second is
-that the stores are kept. [`tests/kept_stores`](tests/kept_stores) checks both.
+Three things are in the code and in no contract. The first is that a `Vec`, a `String` and an `Option` overwrite
+what they hold before they let go of it. Their contracts say what is left, and a vector that was only cleared is
+empty too: with the line that zeroizes the elements of a `Vec` taken out, the build still passes, and
+`tests/kept_stores` fails in five checks. The second is the room of a `Vec` beyond its length: Rattle's model of a
+`Vec` is the list of its elements, and `capacity()` promises only that it is at least the length. The third is that
+the stores are kept. [`tests/kept_stores`](tests/kept_stores) checks all three.
 
 ### What the proofs rest on
 
@@ -465,8 +470,8 @@ There are two tests, for the two promises.
 stayed, and `Zeroizing` with its reads and writes. The proofs already say all of this but the capacity, so this test
 mostly checks that the contracts mean what the crate does.
 
-`tests/kept_stores` is described [above](#are-the-stores-kept). It is the only check of the unused room and of the
-stores.
+`tests/kept_stores` is described [above](#are-the-stores-kept). It is the only check that a `Vec`, a `String` and an `Option` overwrite
+what they held, of the unused room, and of the stores.
 
 <details>
 <summary><b>Twenty-nine planted bugs, and the build refused each of them</b></summary>

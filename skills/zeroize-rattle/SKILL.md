@@ -10,8 +10,9 @@ Sets a value to zero where it lies: numbers, arrays, slices, tuples, `Option`, `
 it when it is dropped. Two things are claimed, and they aren't of the same kind:
 
 - **Proved**: what the value is afterwards. Your own proofs can build on that.
-- **Tested, not proved**: that an optimized build still has the stores. No contract can say that, and Rattle itself
-  doesn't claim that old bytes stay secret. Tell the user so when they rely on it.
+- **Tested, not proved**: that an optimized build still has the stores, and that a `Vec`, a `String` or an `Option`
+  overwrites what it held before it is emptied (their contracts say only empty or `None`). No contract can say
+  either, and Rattle itself doesn't claim that old bytes stay secret. Tell the user so when they rely on it.
 
 ## Set up
 
